@@ -1,0 +1,11 @@
+/* TEAM */
+Engineer: Gabriel de Ramos
+From: Porto Alegre, Brazil (UTC-3)
+LinkedIn: linkedin.com/in/g-dramos
+GitHub: github.com/gabrielderamos
+
+/* SITE */
+Stack: Vite, Tailwind CSS, Alpine.js
+Hosting: Cloudflare Workers (static assets)
+Secrets: 3. You found the fourth.
+Hint: try the backtick key, then type "help".

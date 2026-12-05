@@ -1,0 +1,669 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="color-scheme" content="light dark" />
+        <title>Gabriel de Ramos | Senior Full-Stack Engineer</title>
+        <meta
+            name="description"
+            content="Senior Full-Stack Engineer (Laravel & PHP) building multi-tenant B2B SaaS for U.S. companies. Remote from Brazil."
+        />
+        <meta
+            property="og:title"
+            content="Gabriel de Ramos | Senior Full-Stack Engineer"
+        />
+        <meta
+            property="og:description"
+            content="Laravel, TALL stack, queues, real-time and AWS. Open to fully remote roles."
+        />
+        <meta property="og:type" content="website" />
+
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+        <link rel="author" href="/humans.txt" />
+
+        <script>
+            try {
+                const theme = localStorage.getItem("theme");
+                const systemDark = matchMedia(
+                    "(prefers-color-scheme: dark)",
+                ).matches;
+
+                if (theme === "dark" || (theme !== "light" && systemDark)) {
+                    document.documentElement.classList.add("dark");
+                }
+            } catch (error) {
+                console.warn("Could not read the theme preference.", error);
+            }
+        </script>
+
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            rel="stylesheet"
+            href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap"
+        />
+
+        <script type="module" src="/src/main.ts"></script>
+    </head>
+
+    <body
+        class="flex min-h-screen flex-col bg-paper font-sans text-ink antialiased selection:bg-accent/20"
+        x-data="portfolio"
+        x-cloak
+        x-on:keydown.window="onKeydown($event)"
+        x-on:keydown.escape.window="menu = false"
+    >
+        <a
+            href="#main"
+            class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-md focus:bg-ink focus:px-4 focus:py-2 focus:text-sm focus:text-paper"
+            x-on:click.prevent="$refs.main.focus()"
+        >
+            Skip to content
+        </a>
+
+        <header class="sticky top-0 z-40 border-b border-line bg-paper/85 backdrop-blur">
+            <div class="mx-auto flex h-16 max-w-4xl items-center justify-between gap-3 px-4 sm:px-6">
+                <a href="#/" class="rounded-md py-2 font-semibold tracking-tight">
+                    Gabriel de Ramos
+                </a>
+
+                <div class="flex items-center gap-1 sm:gap-2">
+                    <nav class="hidden items-center gap-1 md:flex" aria-label="Main">
+                        <template x-for="p in pages" x-bind:key="p.id">
+                            <a
+                                class="rounded-md px-3 py-2 text-sm transition-colors"
+                                x-bind:href="'#/' + p.id"
+                                x-bind:class="page === p.id ? 'font-medium text-ink' : 'text-muted hover:text-ink'"
+                                x-bind:aria-current="page === p.id ? 'page' : null"
+                            >
+                                <span x-text="p.label"></span>
+                            </a>
+                        </template>
+                    </nav>
+
+                    <fieldset class="flex rounded-lg border border-line p-0.5">
+                        <legend class="sr-only">Color theme</legend>
+                        <template x-for="t in themes" x-bind:key="t.id">
+                            <button
+                                type="button"
+                                class="rounded-md p-1.5 transition-colors"
+                                x-bind:class="theme === t.id ? 'bg-soft text-ink' : 'text-muted hover:text-ink'"
+                                x-bind:title="t.label"
+                                x-bind:aria-label="t.label + ' theme'"
+                                x-bind:aria-pressed="theme === t.id"
+                                x-on:click="setTheme(t.id)"
+                                x-html="icons[t.id]"
+                            ></button>
+                        </template>
+                    </fieldset>
+
+                    <a
+                        class="hidden items-center gap-2 rounded-md border border-line px-3.5 py-2 text-sm font-medium hover:bg-soft md:inline-flex"
+                        x-bind:href="site.resume"
+                        x-bind:download="site.resumeName"
+                    >
+                        <span x-html="icons.download"></span>
+                        Resume
+                    </a>
+
+                    <button
+                        type="button"
+                        class="rounded-md p-2 md:hidden"
+                        aria-controls="mobile-menu"
+                        aria-label="Menu"
+                        x-bind:aria-expanded="menu"
+                        x-on:click="menu = !menu"
+                        x-html="menu ? icons.close : icons.menu"
+                    ></button>
+                </div>
+            </div>
+
+            <nav
+                id="mobile-menu"
+                class="border-t border-line md:hidden"
+                aria-label="Mobile"
+                x-show="menu"
+                x-cloak
+            >
+                <div class="mx-auto flex max-w-4xl flex-col px-4 py-2 sm:px-6">
+                    <template x-for="p in pages" x-bind:key="p.id">
+                        <a
+                            class="py-3 text-[15px]"
+                            x-bind:href="'#/' + p.id"
+                            x-bind:class="page === p.id ? 'font-medium' : 'text-muted'"
+                            x-bind:aria-current="page === p.id ? 'page' : null"
+                        >
+                            <span x-text="p.label"></span>
+                        </a>
+                    </template>
+                    <a
+                        class="flex items-center gap-2 py-3 text-[15px] font-medium"
+                        x-bind:href="site.resume"
+                        x-bind:download="site.resumeName"
+                    >
+                        <span x-html="icons.download"></span>
+                        Download resume
+                    </a>
+                </div>
+            </nav>
+        </header>
+
+        <main
+            id="main"
+            class="mx-auto w-full max-w-4xl flex-1 px-4 py-12 outline-none sm:px-6 md:py-20"
+            tabindex="-1"
+            x-ref="main"
+        >
+            <section
+                class="page"
+                aria-labelledby="home-title"
+                x-show="page === 'home'"
+                x-cloak
+            >
+                <p class="flex items-center gap-2 text-sm text-muted">
+                    <span class="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true"></span>
+                    Porto Alegre, Brazil (UTC-3). Open to fully remote roles.
+                </p>
+
+                <h1
+                    id="home-title"
+                    class="mt-6 text-[2.5rem] leading-[1.05] font-semibold tracking-tight sm:text-5xl md:text-7xl"
+                >
+                    Gabriel de Ramos
+                </h1>
+
+                <p class="mt-4 text-xl font-medium text-muted sm:text-2xl md:text-3xl">
+                    <span x-text="site.role"></span>
+                    <span class="text-accent">·</span>
+                    <span x-text="site.focus"></span>
+                </p>
+
+                <p class="mt-8 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
+                    I build and own multi-tenant B2B SaaS for U.S. companies:
+                    the architecture, the queues, the real-time bits and the
+                    deploy. Faster suites, faster pipelines, fewer
+                    subscriptions.
+                </p>
+
+                <div class="mt-9 flex flex-wrap items-center gap-3">
+                    <a
+                        class="inline-flex items-center gap-2 rounded-md bg-ink px-4 py-2.5 text-sm font-medium text-paper hover:opacity-90"
+                        x-bind:href="site.resume"
+                        x-bind:download="site.resumeName"
+                    >
+                        <span x-html="icons.download"></span>
+                        Download resume
+                    </a>
+
+                    <a
+                        href="#/work"
+                        class="rounded-md border border-line px-4 py-2.5 text-sm font-medium hover:bg-soft"
+                    >
+                        View work
+                    </a>
+
+                    <div class="flex items-center gap-1 text-muted">
+                        <template x-for="c in contacts.slice(0, 2)" x-bind:key="c.label">
+                            <a
+                                class="rounded-md p-2.5 hover:text-ink"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                x-bind:href="c.href"
+                            >
+                                <span x-html="icons[c.icon]"></span>
+                                <span class="sr-only" x-text="c.label"></span>
+                            </a>
+                        </template>
+                    </div>
+                </div>
+
+                <section
+                    class="mt-14 rounded-xl border border-line p-5 sm:p-6"
+                    aria-labelledby="race-title"
+                >
+                    <div class="flex flex-wrap items-start justify-between gap-4">
+                        <div class="max-w-md">
+                            <h2 id="race-title" class="font-semibold">
+                                Run a 6,000+ test suite
+                            </h2>
+                            <p class="mt-1 text-sm leading-relaxed text-muted">
+                                Based on a real project: 30 minutes serially,
+                                5 minutes in parallel across isolated tenant
+                                databases.
+                            </p>
+                        </div>
+                        <button
+                            type="button"
+                            class="rounded-md border border-line px-4 py-2 text-sm font-medium hover:bg-soft disabled:opacity-50"
+                            x-bind:disabled="race.running"
+                            x-on:click="runSuite()"
+                            x-text="race.running ? 'Running' : race.done ? 'Run again' : 'Run suite'"
+                        ></button>
+                    </div>
+
+                    <div class="mt-6 space-y-5">
+                        <template x-for="lane in lanes" x-bind:key="lane.id">
+                            <div>
+                                <div class="flex flex-wrap items-baseline justify-between gap-x-4 text-sm">
+                                    <span x-text="lane.label"></span>
+                                    <span class="font-mono text-xs text-muted tabular-nums">
+                                        <span x-text="lane.clock"></span>
+                                        <span x-text="lane.tests"></span>
+                                    </span>
+                                </div>
+                                <progress
+                                    class="meter mt-2"
+                                    max="100"
+                                    x-bind:class="lane.highlight ? 'text-accent' : 'text-muted/60'"
+                                    x-bind:value="lane.pct"
+                                    x-bind:aria-label="lane.label"
+                                ></progress>
+                            </div>
+                        </template>
+                    </div>
+
+                    <p
+                        class="mt-5 min-h-5 text-sm text-muted"
+                        aria-live="polite"
+                        x-text="race.done ? 'Parallel finished in 05:00. Serial would take 30:00: 83% less waiting on every CI run.' : ''"
+                    ></p>
+                </section>
+
+                <div class="mt-20">
+                    <div class="flex items-baseline justify-between">
+                        <h2 class="text-xl font-semibold">Selected work</h2>
+                        <a
+                            href="#/work"
+                            class="text-sm text-muted underline-offset-4 hover:text-ink hover:underline"
+                        >
+                            All case studies
+                        </a>
+                    </div>
+
+                    <ul class="mt-6 divide-y divide-line border-y border-line">
+                        <template x-for="p in projects.slice(0, 4)" x-bind:key="p.id">
+                            <li>
+                                <a
+                                    href="#/work"
+                                    class="group grid gap-1 py-5 sm:grid-cols-[12rem_1fr] sm:gap-8"
+                                >
+                                    <span class="font-mono text-sm text-accent" x-text="p.metric"></span>
+                                    <span>
+                                        <span
+                                            class="block font-medium group-hover:underline"
+                                            x-text="p.title"
+                                        ></span>
+                                        <span
+                                            class="mt-1 block text-sm text-muted"
+                                            x-text="p.summary"
+                                        ></span>
+                                    </span>
+                                </a>
+                            </li>
+                        </template>
+                    </ul>
+                </div>
+
+                <div class="mt-20">
+                    <h2 class="text-xl font-semibold">What I work with</h2>
+                    <div class="mt-6 space-y-6">
+                        <template x-for="group in skills" x-bind:key="group.level">
+                            <div class="grid gap-3 sm:grid-cols-[12rem_1fr] sm:gap-8">
+                                <div>
+                                    <p class="font-medium" x-text="group.level"></p>
+                                    <div class="mt-2 h-1.5 w-32 rounded-full bg-soft" aria-hidden="true">
+                                        <div
+                                            class="bar h-1.5 rounded-full bg-accent"
+                                            x-bind:style="'width:' + group.pct + '%'"
+                                        ></div>
+                                    </div>
+                                </div>
+                                <ul class="flex flex-wrap gap-2" x-bind:aria-label="group.level">
+                                    <template x-for="item in group.items" x-bind:key="item">
+                                        <li
+                                            class="rounded-sm border border-line px-2 py-0.5 text-sm text-muted transition-colors hover:border-accent hover:text-ink"
+                                            x-text="item"
+                                        ></li>
+                                    </template>
+                                </ul>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </section>
+
+            <section
+                class="page"
+                aria-labelledby="work-title"
+                x-show="page === 'work'"
+                x-cloak
+            >
+                <h1 id="work-title" class="text-4xl font-semibold tracking-tight md:text-5xl">
+                    Work
+                </h1>
+                <p class="mt-4 max-w-xl text-lg leading-relaxed text-muted">
+                    Most of my production code is private and under NDA, so
+                    here it is as case studies, without client names. The
+                    engineering notes are on
+                    <a
+                        href="https://github.com/gabrielderamos"
+                        class="text-ink underline underline-offset-4"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >GitHub</a>.
+                </p>
+
+                <div class="mt-12">
+                    <template x-for="p in projects" x-bind:key="p.id">
+                        <article class="grid gap-6 border-t border-line py-10 md:grid-cols-[12rem_1fr] md:gap-10">
+                            <div>
+                                <p class="font-mono text-xl font-medium text-accent" x-text="p.metric"></p>
+                                <p class="mt-1 text-sm text-muted" x-text="p.metricLabel"></p>
+                            </div>
+
+                            <div>
+                                <h2 class="text-xl font-semibold tracking-tight">
+                                    <span x-text="p.title">Case study</span>
+                                </h2>
+
+                                <div class="mt-5 space-y-2" x-show="p.bars">
+                                    <template x-for="bar in p.bars ?? []" x-bind:key="bar.label">
+                                        <div class="flex items-center gap-3 text-xs">
+                                            <span class="w-28 shrink-0 text-muted" x-text="bar.label"></span>
+                                            <div class="h-2 flex-1 rounded-full bg-soft" aria-hidden="true">
+                                                <div
+                                                    class="bar h-2 rounded-full"
+                                                    x-bind:class="bar.highlight ? 'bg-accent' : 'bg-muted/50'"
+                                                    x-bind:style="'width:' + bar.pct + '%'"
+                                                ></div>
+                                            </div>
+                                        </div>
+                                    </template>
+                                </div>
+
+                                <dl class="mt-6 space-y-4 text-[15px] leading-relaxed">
+                                    <template x-for="field in fields" x-bind:key="field.key">
+                                        <div>
+                                            <dt class="font-medium" x-text="field.label"></dt>
+                                            <dd class="text-muted" x-text="p[field.key]"></dd>
+                                        </div>
+                                    </template>
+                                </dl>
+
+                                <ul class="mt-6 flex flex-wrap gap-2" aria-label="Technologies">
+                                    <template x-for="tech in p.stack" x-bind:key="tech">
+                                        <li
+                                            class="rounded-sm border border-line px-2 py-0.5 text-xs text-muted"
+                                            x-text="tech"
+                                        ></li>
+                                    </template>
+                                </ul>
+                            </div>
+                        </article>
+                    </template>
+                </div>
+
+                <div class="border-t border-line pt-10">
+                    <h2 class="text-xl font-semibold tracking-tight">Open source</h2>
+                    <p class="mt-3 max-w-xl text-[15px] leading-relaxed text-muted">
+                        Co-author of
+                        <a
+                            href="https://github.com/xray-labs/azure-storage-php-sdk"
+                            class="text-ink underline underline-offset-4"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >azure-storage-php-sdk</a>,
+                        a PHP SDK for Azure Storage with a Laravel filesystem
+                        driver, under the xray-labs organization I co-founded.
+                    </p>
+                </div>
+            </section>
+
+            <section
+                class="page"
+                aria-labelledby="exp-title"
+                x-show="page === 'experience'"
+                x-cloak
+            >
+                <h1 id="exp-title" class="text-4xl font-semibold tracking-tight md:text-5xl">
+                    Experience
+                </h1>
+                <p class="mt-4 max-w-xl text-lg leading-relaxed text-muted">
+                    The short version. The full story, with what I learned at
+                    each step, is on
+                    <a
+                        href="https://www.linkedin.com/in/g-dramos"
+                        class="text-ink underline underline-offset-4"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >LinkedIn</a>.
+                </p>
+
+                <ol class="mt-12 space-y-10">
+                    <template x-for="(job, index) in jobs" x-bind:key="job.role">
+                        <li class="relative border-l border-line pl-6">
+                            <span
+                                class="absolute top-2 -left-1.25 h-2.5 w-2.5 rounded-full"
+                                aria-hidden="true"
+                                x-bind:class="index === 0 ? 'bg-accent' : 'bg-line'"
+                            ></span>
+                            <div class="flex flex-wrap items-baseline justify-between gap-x-4">
+                                <h2 class="text-xl font-semibold tracking-tight">
+                                    <span x-text="job.role">Role</span>
+                                </h2>
+                                <p class="font-mono text-sm text-muted" x-text="job.period"></p>
+                            </div>
+                            <p class="mt-1 text-muted" x-text="job.org"></p>
+                            <p
+                                class="mt-3 max-w-2xl text-[15px] leading-relaxed text-muted"
+                                x-text="job.note"
+                            ></p>
+                        </li>
+                    </template>
+                </ol>
+
+                <div class="mt-16 rounded-xl border border-line p-6">
+                    <p class="font-medium">
+                        Associate Degree in Systems Analysis and Development
+                    </p>
+                    <p class="mt-1 text-sm text-muted">
+                        FADERGS, Brazil · 2022 · Portuguese (native), English
+                        (full professional)
+                    </p>
+                </div>
+
+                <a
+                    class="mt-10 inline-flex items-center gap-2 rounded-md bg-ink px-4 py-2.5 text-sm font-medium text-paper hover:opacity-90"
+                    x-bind:href="site.resume"
+                    x-bind:download="site.resumeName"
+                >
+                    <span x-html="icons.download"></span>
+                    Download full resume
+                </a>
+            </section>
+
+            <section
+                class="page"
+                aria-labelledby="about-title"
+                x-show="page === 'about'"
+                x-cloak
+            >
+                <h1 id="about-title" class="text-4xl font-semibold tracking-tight md:text-5xl">
+                    About
+                </h1>
+                <div class="mt-8 max-w-xl space-y-5 text-base leading-relaxed text-muted sm:text-lg">
+                    <p>
+                        I am a full-stack engineer from Porto Alegre, Brazil. I
+                        wrote my first automation in VBA while working in
+                        retail marketing, and never stopped.
+                    </p>
+                    <p>
+                        Today I own the technical side of a compliance platform
+                        for U.S. federal contractors, and I am learning Go and
+                        Rust on the side.
+                    </p>
+                </div>
+
+                <h2 class="mt-16 text-xl font-semibold">How I work</h2>
+                <dl class="mt-6 divide-y divide-line border-y border-line">
+                    <template x-for="principle in principles" x-bind:key="principle.title">
+                        <div class="grid gap-1 py-5 sm:grid-cols-[14rem_1fr] sm:gap-8">
+                            <dt class="font-medium" x-text="principle.title"></dt>
+                            <dd class="text-[15px] leading-relaxed text-muted" x-text="principle.text"></dd>
+                        </div>
+                    </template>
+                </dl>
+
+                <h2 class="mt-16 text-xl font-semibold">Availability</h2>
+                <p class="mt-4 max-w-xl leading-relaxed text-muted">
+                    Open to fully remote roles worldwide. Comfortable
+                    overlapping with U.S. hours from UTC-3.
+                </p>
+            </section>
+
+            <section
+                class="page"
+                aria-labelledby="contact-title"
+                x-show="page === 'contact'"
+                x-cloak
+            >
+                <h1 id="contact-title" class="text-4xl font-semibold tracking-tight md:text-5xl">
+                    Get in touch
+                </h1>
+                <p class="mt-4 max-w-xl text-lg leading-relaxed text-muted">
+                    Open to senior full-stack and Laravel roles. LinkedIn is
+                    the fastest way to reach me.
+                </p>
+
+                <ul class="mt-12 divide-y divide-line border-y border-line">
+                    <template x-for="c in contacts" x-bind:key="c.label">
+                        <li>
+                            <a
+                                class="group flex items-center justify-between gap-4 py-5"
+                                x-bind:href="c.href"
+                                x-bind:target="c.external ? '_blank' : null"
+                                x-bind:rel="c.external ? 'noopener noreferrer' : null"
+                                x-bind:download="c.download ? site.resumeName : null"
+                            >
+                                <span class="flex items-center gap-4">
+                                    <span class="text-muted" x-html="icons[c.icon]"></span>
+                                    <span class="font-medium" x-text="c.label"></span>
+                                </span>
+                                <span class="text-right text-sm break-all text-muted group-hover:text-ink group-hover:underline">
+                                    <span x-text="c.value"></span>
+                                    <span class="sr-only" x-show="c.external">
+                                        (opens in a new tab)
+                                    </span>
+                                </span>
+                            </a>
+                        </li>
+                    </template>
+                </ul>
+            </section>
+        </main>
+
+        <footer class="border-t border-line">
+            <div class="mx-auto flex max-w-4xl flex-col gap-3 px-4 py-8 text-sm text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6">
+                <p>
+                    &copy; <span x-text="new Date().getFullYear()"></span>
+                    Gabriel de Ramos
+                </p>
+                <nav class="flex items-center gap-5" aria-label="Social">
+                    <a
+                        href="https://github.com/gabrielderamos"
+                        class="py-1 hover:text-ink"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        GitHub
+                    </a>
+                    <a
+                        href="https://www.linkedin.com/in/g-dramos"
+                        class="py-1 hover:text-ink"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        LinkedIn
+                    </a>
+                    <button
+                        type="button"
+                        class="font-mono text-muted/40 transition-colors hover:text-accent"
+                        title="press ` anywhere"
+                        aria-label="Open terminal"
+                        x-on:click="openTerm()"
+                    >
+                        &gt;_
+                    </button>
+                </nav>
+            </div>
+        </footer>
+
+        <dialog
+            class="m-auto w-[calc(100%-2rem)] max-w-2xl overflow-hidden rounded-xl border border-white/10 bg-[#0c0d0f] font-mono text-[13px] text-zinc-200 shadow-2xl backdrop:bg-black/40"
+            aria-label="Terminal"
+            x-ref="terminal"
+            x-on:close="onTermClose()"
+            x-on:click.self="closeTerm()"
+        >
+            <div>
+                <div class="flex items-center gap-2 border-b border-white/10 px-4 py-2.5">
+                    <button
+                        type="button"
+                        class="h-3 w-3 rounded-full bg-[#ff5f57]"
+                        aria-label="Close terminal"
+                        x-on:click="closeTerm()"
+                    ></button>
+                    <span class="h-3 w-3 rounded-full bg-[#febc2e]" aria-hidden="true"></span>
+                    <span class="h-3 w-3 rounded-full bg-[#28c840]" aria-hidden="true"></span>
+                    <span class="ml-2 text-xs text-zinc-500">gabriel@portfolio: ~</span>
+                </div>
+
+                <div
+                    class="h-80 overflow-y-auto px-4 py-3"
+                    aria-live="polite"
+                    x-ref="termBody"
+                    x-on:click="$refs.termInput.focus()"
+                >
+                    <template x-for="(line, index) in term.lines" x-bind:key="index">
+                        <div class="leading-relaxed wrap-break-word">
+                            <span class="text-emerald-400" x-show="'cmd' in line">
+                                ➜ <span class="text-sky-400">~ </span>
+                            </span>
+                            <span
+                                class="whitespace-pre-wrap"
+                                x-bind:class="'cmd' in line ? 'text-zinc-100' : 'text-zinc-400'"
+                                x-text="line.cmd ?? line.out"
+                            ></span>
+                        </div>
+                    </template>
+
+                    <form class="flex items-center gap-2" x-on:submit.prevent="submitCommand()">
+                        <span class="text-emerald-400" aria-hidden="true">➜</span>
+                        <span class="text-sky-400" aria-hidden="true">~</span>
+                        <label for="term-input" class="sr-only">Command</label>
+                        <input
+                            id="term-input"
+                            class="flex-1 bg-transparent text-zinc-100 caret-emerald-400 outline-none"
+                            autocomplete="off"
+                            autocapitalize="off"
+                            spellcheck="false"
+                            x-ref="termInput"
+                            x-model="term.input"
+                            x-on:keydown="onTermKeydown($event)"
+                            autofocus
+                        />
+                    </form>
+                </div>
+            </div>
+        </dialog>
+
+        <output
+            class="fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-md bg-ink px-4 py-2.5 text-sm text-paper shadow-lg"
+            x-show="toast"
+            x-cloak
+            x-transition
+            x-text="toast"
+        ></output>
+    </body>
+</html>

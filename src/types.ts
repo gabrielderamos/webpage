@@ -1,4 +1,10 @@
+import type { Locale, Messages } from "@lang";
+
 export type Theme = "system" | "light" | "dark";
+
+export type ProjectId = keyof Messages["projects"];
+export type JobId = keyof Messages["experience"]["jobs"];
+export type SkillLevel = keyof Messages["skills"];
 
 export interface Site {
     name: string;
@@ -11,47 +17,35 @@ export interface Site {
 }
 
 export interface Bar {
-    label: string;
+    stage: "before" | "after";
+    value: string;
     pct: number;
-    highlight?: boolean;
 }
 
 export interface Project {
-    id: string;
-    metric: string;
-    metricLabel: string;
-    title: string;
-    summary: string;
-    problem: string;
-    solution: string;
-    result: string;
+    id: ProjectId;
     stack: string[];
     bars?: Bar[];
 }
 
 export interface Job {
+    id: JobId;
     role: string;
-    org: string;
-    period: string;
-    note: string;
+    company: string;
 }
 
 export interface SkillGroup {
-    level: string;
+    id: SkillLevel;
     pct: number;
     items: string[];
 }
 
-export interface Principle {
-    title: string;
-    text: string;
-}
-
 export interface Contact {
-    label: string;
-    value: string;
+    id: "linkedin" | "github" | "resume";
+    label?: string;
     href: string;
     icon: "linkedin" | "github" | "download";
+    value?: string;
     external?: boolean;
     download?: boolean;
 }
@@ -67,9 +61,11 @@ export interface TermState {
 }
 
 export interface TerminalHost {
+    t: Messages;
     xray: boolean;
     term: TermState;
     setTheme(theme: Theme): void;
+    setLocale(locale: Locale): void;
     toggleXray(): void;
     closeTerm(): void;
 }

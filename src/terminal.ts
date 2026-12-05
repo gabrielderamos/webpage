@@ -1,89 +1,82 @@
 import { jobs, projects, site, skills } from "@/data";
+import { isLocale } from "@lang";
 import type { TerminalHost, Theme } from "@/types";
 
 type Command = (host: TerminalHost, ...args: string[]) => string[];
 
 const themes = new Set<string>(["light", "dark", "system"]);
 
-const help = [
-    "Available commands:",
-    "  whoami          who is this guy",
-    "  ls              list case studies",
-    "  cat <id>        read a case study (try: cat tests)",
-    "  stack           what I work with",
-    "  exp             career, short version",
-    "  contact         where to find me",
-    "  resume          download the resume",
-    "  theme <mode>    light | dark | system",
-    "  xray            toggle x-ray mode",
-    "  clear / exit",
-    "Tab completes, arrows walk history.",
-];
-
 function isTheme(value: string | undefined): value is Theme {
     return value !== undefined && themes.has(value);
 }
 
-function cat(id?: string): string[] {
-    if (!id) return ["usage: cat <id>   (see ls)"];
+function cat({ t }: TerminalHost, id?: string): string[] {
+    if (!id) return [t.terminal.catUsage];
 
     const project = projects.find(p => p.id === id);
 
-    if (!project) return [`cat: ${id}: no such case study`];
+    if (!project) return [t.terminal.catMissing(id)];
+
+    const copy = t.projects[project.id];
+    const labels = t.terminal.caseLabels;
 
     return [
-        `# ${project.title}`,
-        `problem   ${project.problem}`,
-        `built     ${project.solution}`,
-        `result    ${project.result}`,
-        `stack     ${project.stack.join(", ")}`,
+        `# ${copy.title}`,
+        `${labels.problem.padEnd(10)}${copy.problem}`,
+        `${labels.solution.padEnd(10)}${copy.solution}`,
+        `${labels.result.padEnd(10)}${copy.result}`,
+        `${labels.stack.padEnd(10)}${project.stack.join(", ")}`,
     ];
 }
 
 export const commands: Record<string, Command> = {
-    help: () => help,
-    whoami: () => [
+    help: ({ t }) => t.terminal.help,
+    whoami: ({ t }) => [
         `${site.name}: ${site.role}, ${site.focus}.`,
-        "Porto Alegre, Brazil (UTC-3). Remote. Spec first, then code.",
+        t.terminal.whoami,
     ],
-    ls: () =>
-        projects.map(
-            p => `${p.id.padEnd(10)} ${p.metric.padEnd(16)} ${p.title}`,
-        ),
-    cat: (_host, id) => cat(id),
-    stack: () => skills.map(s => `${s.level.padEnd(12)} ${s.items.join(", ")}`),
-    exp: () =>
-        jobs.map(
-            j => `${j.period.padEnd(12)} ${j.role}, ${j.org.split(" · ")[0]}`,
-        ),
+    ls: ({ t }) =>
+        projects.map(({ id }) => {
+            const { metric, title } = t.projects[id];
+            return `${id.padEnd(10)} ${metric.padEnd(18)} ${title}`;
+        }),
+    cat: (host, id) => cat(host, id),
+    stack: ({ t }) =>
+        skills.map(s => `${t.skills[s.id].padEnd(12)} ${s.items.join(", ")}`),
+    exp: ({ t }) =>
+        jobs.map(job => {
+            const { period } = t.experience.jobs[job.id];
+            return `${period.padEnd(12)} ${job.role}, ${job.company}`;
+        }),
     contact: () => [`linkedin  ${site.linkedin}`, `github    ${site.github}`],
-    resume: () => {
+    resume: ({ t }) => {
         location.href = site.resume;
-        return ["Downloading resume..."];
+        return [t.terminal.downloading];
     },
     theme: (host, mode) => {
-        if (!isTheme(mode)) return ["usage: theme light | dark | system"];
+        if (!isTheme(mode)) return [host.t.terminal.themeUsage];
 
         host.setTheme(mode);
-        return [`theme set to ${mode}`];
+        return [host.t.terminal.themeSet(mode)];
+    },
+    lang: (host, code) => {
+        if (!isLocale(code)) return [host.t.terminal.langUsage];
+
+        host.setLocale(code);
+        return [host.t.terminal.langSet];
     },
     xray: host => {
         host.toggleXray();
-        return [`x-ray mode ${host.xray ? "on" : "off"}. A nod to xray-labs.`];
+        return [host.t.terminal.xray(host.xray)];
     },
-    sudo: (_host, ...args) => {
-        if (args.join(" ") !== "hire-me") {
-            return ["Nice try. Only one sudo command works here."];
-        }
+    sudo: ({ t }, ...args) => {
+        if (args.join(" ") !== "hire-me") return [t.terminal.sudoDenied];
 
         window.open(site.linkedin, "_blank", "noopener");
-        return [
-            "[sudo] password for recruiter: ********",
-            "Access granted. Opening LinkedIn...",
-        ];
+        return t.terminal.sudoGranted;
     },
-    rm: () => ["rm: permission denied. This portfolio is immutable."],
-    vim: () => ["You are now stuck in vim. Just kidding, type exit."],
+    rm: ({ t }) => [t.terminal.rm],
+    vim: ({ t }) => [t.terminal.vim],
     clear: host => {
         host.term.lines = [];
         return [];
@@ -98,7 +91,7 @@ export function run(host: TerminalHost, input: string): string[] {
     const [name = "", ...args] = input.split(/\s+/);
     const command = commands[name.toLowerCase()];
 
-    if (!command) return [`command not found: ${name}. Try "help".`];
+    if (!command) return [host.t.terminal.notFound(name)];
 
     return command(host, ...args);
 }

@@ -59,44 +59,131 @@
             class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-md focus:bg-ink focus:px-4 focus:py-2 focus:text-sm focus:text-paper"
             x-on:click.prevent="$refs.main.focus()"
         >
-            Skip to content
+            <span x-text="t.nav.skip">Skip to content</span>
         </a>
 
         <header class="sticky top-0 z-40 border-b border-line bg-paper/85 backdrop-blur">
             <div class="mx-auto flex h-16 max-w-4xl items-center justify-between gap-3 px-4 sm:px-6">
-                <a href="#/" class="rounded-md py-2 font-semibold tracking-tight">
+                <a href="#/" class="shrink-0 rounded-md py-2 font-semibold tracking-tight whitespace-nowrap">
                     Gabriel de Ramos
                 </a>
 
                 <div class="flex items-center gap-1 sm:gap-2">
                     <nav class="hidden items-center gap-1 md:flex" aria-label="Main">
-                        <template x-for="p in pages" x-bind:key="p.id">
+                        <template x-for="id in pages" x-bind:key="id">
                             <a
-                                class="rounded-md px-3 py-2 text-sm transition-colors"
-                                x-bind:href="'#/' + p.id"
-                                x-bind:class="page === p.id ? 'font-medium text-ink' : 'text-muted hover:text-ink'"
-                                x-bind:aria-current="page === p.id ? 'page' : null"
+                                class="rounded-md px-2 py-2 text-sm transition-colors lg:px-3"
+                                x-bind:href="'#/' + id"
+                                x-bind:class="page === id ? 'font-medium text-ink' : 'text-muted hover:text-ink'"
+                                x-bind:aria-current="page === id ? 'page' : null"
                             >
-                                <span x-text="p.label"></span>
+                                <span x-text="t.nav[id]"></span>
                             </a>
                         </template>
                     </nav>
 
-                    <fieldset class="flex rounded-lg border border-line p-0.5">
-                        <legend class="sr-only">Color theme</legend>
-                        <template x-for="t in themes" x-bind:key="t.id">
-                            <button
-                                type="button"
-                                class="rounded-md p-1.5 transition-colors"
-                                x-bind:class="theme === t.id ? 'bg-soft text-ink' : 'text-muted hover:text-ink'"
-                                x-bind:title="t.label"
-                                x-bind:aria-label="t.label + ' theme'"
-                                x-bind:aria-pressed="theme === t.id"
-                                x-on:click="setTheme(t.id)"
-                                x-html="icons[t.id]"
-                            ></button>
-                        </template>
-                    </fieldset>
+                    <div
+                        class="relative"
+                        x-data="{ open: false }"
+                        x-on:click.outside="open = false"
+                        x-on:keydown.escape="open = false"
+                    >
+                        <button
+                            type="button"
+                            class="dropdown-trigger"
+                            x-bind:title="t.theme.legend"
+                            x-bind:aria-label="t.theme.legend"
+                            x-bind:aria-expanded="open"
+                            x-on:click="open = !open"
+                        >
+                            <span x-html="icons[theme]"></span>
+                            <span
+                                class="hidden min-[360px]:inline"
+                                x-html="icons.chevron"
+                            ></span>
+                        </button>
+                        <ul
+                            class="dropdown-menu"
+                            x-show="open"
+                            x-transition.opacity
+                        >
+                            <template x-for="mode in themes" x-bind:key="mode">
+                                <li>
+                                    <button
+                                        type="button"
+                                        class="dropdown-item"
+                                        x-bind:aria-pressed="theme === mode"
+                                        x-on:click="setTheme(mode); open = false"
+                                    >
+                                        <span x-html="icons[mode]"></span>
+                                        <span
+                                            class="flex-1"
+                                            x-text="t.theme[mode]"
+                                        ></span>
+                                        <span
+                                            x-show="theme === mode"
+                                            x-html="icons.check"
+                                        ></span>
+                                    </button>
+                                </li>
+                            </template>
+                        </ul>
+                    </div>
+
+                    <div
+                        class="relative"
+                        x-data="{ open: false }"
+                        x-on:click.outside="open = false"
+                        x-on:keydown.escape="open = false"
+                    >
+                        <button
+                            type="button"
+                            class="dropdown-trigger"
+                            x-bind:title="t.language.label"
+                            x-bind:aria-label="t.language.label"
+                            x-bind:aria-expanded="open"
+                            x-on:click="open = !open"
+                        >
+                            <span x-html="icons.globe"></span>
+                            <span
+                                class="font-mono text-xs font-medium uppercase"
+                                x-text="locale"
+                            ></span>
+                            <span
+                                class="hidden min-[360px]:inline"
+                                x-html="icons.chevron"
+                            ></span>
+                        </button>
+                        <ul
+                            class="dropdown-menu"
+                            x-show="open"
+                            x-transition.opacity
+                        >
+                            <template
+                                x-for="(name, code) in languages"
+                                x-bind:key="code"
+                            >
+                                <li>
+                                    <button
+                                        type="button"
+                                        class="dropdown-item"
+                                        x-bind:lang="code"
+                                        x-bind:aria-pressed="locale === code"
+                                        x-on:click="setLocale(code); open = false"
+                                    >
+                                        <span
+                                            class="flex-1"
+                                            x-text="name"
+                                        ></span>
+                                        <span
+                                            x-show="locale === code"
+                                            x-html="icons.check"
+                                        ></span>
+                                    </button>
+                                </li>
+                            </template>
+                        </ul>
+                    </div>
 
                     <a
                         class="hidden items-center gap-2 rounded-md border border-line px-3.5 py-2 text-sm font-medium hover:bg-soft md:inline-flex"
@@ -104,14 +191,14 @@
                         x-bind:download="site.resumeName"
                     >
                         <span x-html="icons.download"></span>
-                        Resume
+                        <span x-text="t.resume.short">Resume</span>
                     </a>
 
                     <button
                         type="button"
                         class="rounded-md p-2 md:hidden"
                         aria-controls="mobile-menu"
-                        aria-label="Menu"
+                        x-bind:aria-label="t.nav.menu"
                         x-bind:aria-expanded="menu"
                         x-on:click="menu = !menu"
                         x-html="menu ? icons.close : icons.menu"
@@ -127,14 +214,14 @@
                 x-cloak
             >
                 <div class="mx-auto flex max-w-4xl flex-col px-4 py-2 sm:px-6">
-                    <template x-for="p in pages" x-bind:key="p.id">
+                    <template x-for="id in pages" x-bind:key="id">
                         <a
                             class="py-3 text-[15px]"
-                            x-bind:href="'#/' + p.id"
-                            x-bind:class="page === p.id ? 'font-medium' : 'text-muted'"
-                            x-bind:aria-current="page === p.id ? 'page' : null"
+                            x-bind:href="'#/' + id"
+                            x-bind:class="page === id ? 'font-medium' : 'text-muted'"
+                            x-bind:aria-current="page === id ? 'page' : null"
                         >
-                            <span x-text="p.label"></span>
+                            <span x-text="t.nav[id]"></span>
                         </a>
                     </template>
                     <a
@@ -143,7 +230,7 @@
                         x-bind:download="site.resumeName"
                     >
                         <span x-html="icons.download"></span>
-                        Download resume
+                        <span x-text="t.resume.download">Download resume</span>
                     </a>
                 </div>
             </nav>
@@ -156,14 +243,14 @@
             x-ref="main"
         >
             <section
-                class="page"
+                class="motion-safe:animate-rise"
                 aria-labelledby="home-title"
                 x-show="page === 'home'"
                 x-cloak
             >
                 <p class="flex items-center gap-2 text-sm text-muted">
                     <span class="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true"></span>
-                    Porto Alegre, Brazil (UTC-3). Open to fully remote roles.
+                    <span x-text="t.home.location"></span>
                 </p>
 
                 <h1
@@ -179,12 +266,10 @@
                     <span x-text="site.focus"></span>
                 </p>
 
-                <p class="mt-8 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
-                    I build and own multi-tenant B2B SaaS for U.S. companies:
-                    the architecture, the queues, the real-time bits and the
-                    deploy. Faster suites, faster pipelines, fewer
-                    subscriptions.
-                </p>
+                <p
+                    class="mt-8 max-w-xl text-base leading-relaxed text-muted sm:text-lg"
+                    x-text="t.home.intro"
+                ></p>
 
                 <div class="mt-9 flex flex-wrap items-center gap-3">
                     <a
@@ -193,18 +278,18 @@
                         x-bind:download="site.resumeName"
                     >
                         <span x-html="icons.download"></span>
-                        Download resume
+                        <span x-text="t.resume.download">Download resume</span>
                     </a>
 
                     <a
                         href="#/work"
                         class="rounded-md border border-line px-4 py-2.5 text-sm font-medium hover:bg-soft"
                     >
-                        View work
+                        <span x-text="t.home.viewWork">View work</span>
                     </a>
 
                     <div class="flex items-center gap-1 text-muted">
-                        <template x-for="c in contacts.slice(0, 2)" x-bind:key="c.label">
+                        <template x-for="c in contacts.slice(0, 2)" x-bind:key="c.id">
                             <a
                                 class="rounded-md p-2.5 hover:text-ink"
                                 target="_blank"
@@ -225,20 +310,19 @@
                     <div class="flex flex-wrap items-start justify-between gap-4">
                         <div class="max-w-md">
                             <h2 id="race-title" class="font-semibold">
-                                Run a 6,000+ test suite
+                                <span x-text="t.race.title">Run a 6,000+ test suite</span>
                             </h2>
-                            <p class="mt-1 text-sm leading-relaxed text-muted">
-                                Based on a real project: 30 minutes serially,
-                                5 minutes in parallel across isolated tenant
-                                databases.
-                            </p>
+                            <p
+                                class="mt-1 text-sm leading-relaxed text-muted"
+                                x-text="t.race.description"
+                            ></p>
                         </div>
                         <button
                             type="button"
                             class="rounded-md border border-line px-4 py-2 text-sm font-medium hover:bg-soft disabled:opacity-50"
                             x-bind:disabled="race.running"
                             x-on:click="runSuite()"
-                            x-text="race.running ? 'Running' : race.done ? 'Run again' : 'Run suite'"
+                            x-text="race.running ? t.race.running : race.done ? t.race.again : t.race.run"
                         ></button>
                     </div>
 
@@ -266,18 +350,20 @@
                     <p
                         class="mt-5 min-h-5 text-sm text-muted"
                         aria-live="polite"
-                        x-text="race.done ? 'Parallel finished in 05:00. Serial would take 30:00: 83% less waiting on every CI run.' : ''"
+                        x-text="race.done ? t.race.done : ''"
                     ></p>
                 </section>
 
                 <div class="mt-20">
                     <div class="flex items-baseline justify-between">
-                        <h2 class="text-xl font-semibold">Selected work</h2>
+                        <h2 class="text-xl font-semibold">
+                            <span x-text="t.home.selectedWork">Selected work</span>
+                        </h2>
                         <a
                             href="#/work"
                             class="text-sm text-muted underline-offset-4 hover:text-ink hover:underline"
                         >
-                            All case studies
+                            <span x-text="t.home.allCases">All case studies</span>
                         </a>
                     </div>
 
@@ -288,15 +374,18 @@
                                     href="#/work"
                                     class="group grid gap-1 py-5 sm:grid-cols-[12rem_1fr] sm:gap-8"
                                 >
-                                    <span class="font-mono text-sm text-accent" x-text="p.metric"></span>
+                                    <span
+                                        class="font-mono text-sm text-accent"
+                                        x-text="t.projects[p.id].metric"
+                                    ></span>
                                     <span>
                                         <span
                                             class="block font-medium group-hover:underline"
-                                            x-text="p.title"
+                                            x-text="t.projects[p.id].title"
                                         ></span>
                                         <span
                                             class="mt-1 block text-sm text-muted"
-                                            x-text="p.summary"
+                                            x-text="t.projects[p.id].summary"
                                         ></span>
                                     </span>
                                 </a>
@@ -306,20 +395,22 @@
                 </div>
 
                 <div class="mt-20">
-                    <h2 class="text-xl font-semibold">What I work with</h2>
+                    <h2 class="text-xl font-semibold">
+                        <span x-text="t.home.stack">What I work with</span>
+                    </h2>
                     <div class="mt-6 space-y-6">
-                        <template x-for="group in skills" x-bind:key="group.level">
+                        <template x-for="group in skills" x-bind:key="group.id">
                             <div class="grid gap-3 sm:grid-cols-[12rem_1fr] sm:gap-8">
                                 <div>
-                                    <p class="font-medium" x-text="group.level"></p>
+                                    <p class="font-medium" x-text="t.skills[group.id]"></p>
                                     <div class="mt-2 h-1.5 w-32 rounded-full bg-soft" aria-hidden="true">
                                         <div
-                                            class="bar h-1.5 rounded-full bg-accent"
+                                            class="h-1.5 rounded-full bg-accent motion-safe:animate-grow"
                                             x-bind:style="'width:' + group.pct + '%'"
                                         ></div>
                                     </div>
                                 </div>
-                                <ul class="flex flex-wrap gap-2" x-bind:aria-label="group.level">
+                                <ul class="flex flex-wrap gap-2" x-bind:aria-label="t.skills[group.id]">
                                     <template x-for="item in group.items" x-bind:key="item">
                                         <li
                                             class="rounded-sm border border-line px-2 py-0.5 text-sm text-muted transition-colors hover:border-accent hover:text-ink"
@@ -334,18 +425,16 @@
             </section>
 
             <section
-                class="page"
+                class="motion-safe:animate-rise"
                 aria-labelledby="work-title"
                 x-show="page === 'work'"
                 x-cloak
             >
                 <h1 id="work-title" class="text-4xl font-semibold tracking-tight md:text-5xl">
-                    Work
+                    <span x-text="t.work.title">Work</span>
                 </h1>
                 <p class="mt-4 max-w-xl text-lg leading-relaxed text-muted">
-                    Most of my production code is private and under NDA, so
-                    here it is as case studies, without client names. The
-                    engineering notes are on
+                    <span x-text="t.work.intro"></span>
                     <a
                         href="https://github.com/gabrielderamos"
                         class="text-ink underline underline-offset-4"
@@ -358,23 +447,32 @@
                     <template x-for="p in projects" x-bind:key="p.id">
                         <article class="grid gap-6 border-t border-line py-10 md:grid-cols-[12rem_1fr] md:gap-10">
                             <div>
-                                <p class="font-mono text-xl font-medium text-accent" x-text="p.metric"></p>
-                                <p class="mt-1 text-sm text-muted" x-text="p.metricLabel"></p>
+                                <p
+                                    class="font-mono text-xl font-medium text-accent"
+                                    x-text="t.projects[p.id].metric"
+                                ></p>
+                                <p
+                                    class="mt-1 text-sm text-muted"
+                                    x-text="t.projects[p.id].metricLabel"
+                                ></p>
                             </div>
 
                             <div>
                                 <h2 class="text-xl font-semibold tracking-tight">
-                                    <span x-text="p.title">Case study</span>
+                                    <span x-text="t.projects[p.id].title">Case study</span>
                                 </h2>
 
                                 <div class="mt-5 space-y-2" x-show="p.bars">
-                                    <template x-for="bar in p.bars ?? []" x-bind:key="bar.label">
+                                    <template x-for="bar in p.bars ?? []" x-bind:key="bar.stage">
                                         <div class="flex items-center gap-3 text-xs">
-                                            <span class="w-28 shrink-0 text-muted" x-text="bar.label"></span>
+                                            <span
+                                                class="w-28 shrink-0 text-muted"
+                                                x-text="t.work[bar.stage] + ': ' + bar.value"
+                                            ></span>
                                             <div class="h-2 flex-1 rounded-full bg-soft" aria-hidden="true">
                                                 <div
-                                                    class="bar h-2 rounded-full"
-                                                    x-bind:class="bar.highlight ? 'bg-accent' : 'bg-muted/50'"
+                                                    class="h-2 rounded-full motion-safe:animate-grow"
+                                                    x-bind:class="bar.stage === 'after' ? 'bg-accent' : 'bg-muted/50'"
                                                     x-bind:style="'width:' + bar.pct + '%'"
                                                 ></div>
                                             </div>
@@ -383,15 +481,18 @@
                                 </div>
 
                                 <dl class="mt-6 space-y-4 text-[15px] leading-relaxed">
-                                    <template x-for="field in fields" x-bind:key="field.key">
+                                    <template x-for="field in fields" x-bind:key="field">
                                         <div>
-                                            <dt class="font-medium" x-text="field.label"></dt>
-                                            <dd class="text-muted" x-text="p[field.key]"></dd>
+                                            <dt class="font-medium" x-text="t.work[field]"></dt>
+                                            <dd class="text-muted" x-text="t.projects[p.id][field]"></dd>
                                         </div>
                                     </template>
                                 </dl>
 
-                                <ul class="mt-6 flex flex-wrap gap-2" aria-label="Technologies">
+                                <ul
+                                    class="mt-6 flex flex-wrap gap-2"
+                                    x-bind:aria-label="t.work.technologies"
+                                >
                                     <template x-for="tech in p.stack" x-bind:key="tech">
                                         <li
                                             class="rounded-sm border border-line px-2 py-0.5 text-xs text-muted"
@@ -405,33 +506,33 @@
                 </div>
 
                 <div class="border-t border-line pt-10">
-                    <h2 class="text-xl font-semibold tracking-tight">Open source</h2>
+                    <h2 class="text-xl font-semibold tracking-tight">
+                        <span x-text="t.work.openSource">Open source</span>
+                    </h2>
                     <p class="mt-3 max-w-xl text-[15px] leading-relaxed text-muted">
-                        Co-author of
+                        <span x-text="t.work.coAuthor"></span>
                         <a
                             href="https://github.com/xray-labs/azure-storage-php-sdk"
                             class="text-ink underline underline-offset-4"
                             target="_blank"
                             rel="noopener noreferrer"
                         >azure-storage-php-sdk</a>,
-                        a PHP SDK for Azure Storage with a Laravel filesystem
-                        driver, under the xray-labs organization I co-founded.
+                        <span x-text="t.work.sdk"></span>
                     </p>
                 </div>
             </section>
 
             <section
-                class="page"
+                class="motion-safe:animate-rise"
                 aria-labelledby="exp-title"
                 x-show="page === 'experience'"
                 x-cloak
             >
                 <h1 id="exp-title" class="text-4xl font-semibold tracking-tight md:text-5xl">
-                    Experience
+                    <span x-text="t.experience.title">Experience</span>
                 </h1>
                 <p class="mt-4 max-w-xl text-lg leading-relaxed text-muted">
-                    The short version. The full story, with what I learned at
-                    each step, is on
+                    <span x-text="t.experience.intro"></span>
                     <a
                         href="https://www.linkedin.com/in/g-dramos"
                         class="text-ink underline underline-offset-4"
@@ -441,7 +542,7 @@
                 </p>
 
                 <ol class="mt-12 space-y-10">
-                    <template x-for="(job, index) in jobs" x-bind:key="job.role">
+                    <template x-for="(job, index) in jobs" x-bind:key="job.id">
                         <li class="relative border-l border-line pl-6">
                             <span
                                 class="absolute top-2 -left-1.25 h-2.5 w-2.5 rounded-full"
@@ -452,25 +553,26 @@
                                 <h2 class="text-xl font-semibold tracking-tight">
                                     <span x-text="job.role">Role</span>
                                 </h2>
-                                <p class="font-mono text-sm text-muted" x-text="job.period"></p>
+                                <p
+                                    class="font-mono text-sm text-muted"
+                                    x-text="t.experience.jobs[job.id].period"
+                                ></p>
                             </div>
-                            <p class="mt-1 text-muted" x-text="job.org"></p>
+                            <p
+                                class="mt-1 text-muted"
+                                x-text="job.company + ' · ' + t.experience.jobs[job.id].org"
+                            ></p>
                             <p
                                 class="mt-3 max-w-2xl text-[15px] leading-relaxed text-muted"
-                                x-text="job.note"
+                                x-text="t.experience.jobs[job.id].note"
                             ></p>
                         </li>
                     </template>
                 </ol>
 
                 <div class="mt-16 rounded-xl border border-line p-6">
-                    <p class="font-medium">
-                        Associate Degree in Systems Analysis and Development
-                    </p>
-                    <p class="mt-1 text-sm text-muted">
-                        FADERGS, Brazil · 2022 · Portuguese (native), English
-                        (full professional)
-                    </p>
+                    <p class="font-medium" x-text="t.experience.degree"></p>
+                    <p class="mt-1 text-sm text-muted" x-text="t.experience.degreeDetails"></p>
                 </div>
 
                 <a
@@ -479,65 +581,65 @@
                     x-bind:download="site.resumeName"
                 >
                     <span x-html="icons.download"></span>
-                    Download full resume
+                    <span x-text="t.resume.full">Download full resume</span>
                 </a>
             </section>
 
             <section
-                class="page"
+                class="motion-safe:animate-rise"
                 aria-labelledby="about-title"
                 x-show="page === 'about'"
                 x-cloak
             >
                 <h1 id="about-title" class="text-4xl font-semibold tracking-tight md:text-5xl">
-                    About
+                    <span x-text="t.about.title">About</span>
                 </h1>
                 <div class="mt-8 max-w-xl space-y-5 text-base leading-relaxed text-muted sm:text-lg">
-                    <p>
-                        I am a full-stack engineer from Porto Alegre, Brazil. I
-                        wrote my first automation in VBA while working in
-                        retail marketing, and never stopped.
-                    </p>
-                    <p>
-                        Today I own the technical side of a compliance platform
-                        for U.S. federal contractors, and I am learning Go and
-                        Rust on the side.
-                    </p>
+                    <template x-for="paragraph in t.about.paragraphs" x-bind:key="paragraph">
+                        <p x-text="paragraph"></p>
+                    </template>
                 </div>
 
-                <h2 class="mt-16 text-xl font-semibold">How I work</h2>
+                <h2 class="mt-16 text-xl font-semibold">
+                    <span x-text="t.about.howIWork">How I work</span>
+                </h2>
                 <dl class="mt-6 divide-y divide-line border-y border-line">
-                    <template x-for="principle in principles" x-bind:key="principle.title">
+                    <template x-for="principle in t.about.principles" x-bind:key="principle.title">
                         <div class="grid gap-1 py-5 sm:grid-cols-[14rem_1fr] sm:gap-8">
                             <dt class="font-medium" x-text="principle.title"></dt>
-                            <dd class="text-[15px] leading-relaxed text-muted" x-text="principle.text"></dd>
+                            <dd
+                                class="text-[15px] leading-relaxed text-muted"
+                                x-text="principle.text"
+                            ></dd>
                         </div>
                     </template>
                 </dl>
 
-                <h2 class="mt-16 text-xl font-semibold">Availability</h2>
-                <p class="mt-4 max-w-xl leading-relaxed text-muted">
-                    Open to fully remote roles worldwide. Comfortable
-                    overlapping with U.S. hours from UTC-3.
-                </p>
+                <h2 class="mt-16 text-xl font-semibold">
+                    <span x-text="t.about.availability">Availability</span>
+                </h2>
+                <p
+                    class="mt-4 max-w-xl leading-relaxed text-muted"
+                    x-text="t.about.availabilityText"
+                ></p>
             </section>
 
             <section
-                class="page"
+                class="motion-safe:animate-rise"
                 aria-labelledby="contact-title"
                 x-show="page === 'contact'"
                 x-cloak
             >
                 <h1 id="contact-title" class="text-4xl font-semibold tracking-tight md:text-5xl">
-                    Get in touch
+                    <span x-text="t.contact.title">Get in touch</span>
                 </h1>
-                <p class="mt-4 max-w-xl text-lg leading-relaxed text-muted">
-                    Open to senior full-stack and Laravel roles. LinkedIn is
-                    the fastest way to reach me.
-                </p>
+                <p
+                    class="mt-4 max-w-xl text-lg leading-relaxed text-muted"
+                    x-text="t.contact.intro"
+                ></p>
 
                 <ul class="mt-12 divide-y divide-line border-y border-line">
-                    <template x-for="c in contacts" x-bind:key="c.label">
+                    <template x-for="c in contacts" x-bind:key="c.id">
                         <li>
                             <a
                                 class="group flex items-center justify-between gap-4 py-5"
@@ -548,13 +650,18 @@
                             >
                                 <span class="flex items-center gap-4">
                                     <span class="text-muted" x-html="icons[c.icon]"></span>
-                                    <span class="font-medium" x-text="c.label"></span>
+                                    <span
+                                        class="font-medium"
+                                        x-text="c.label ?? t.contact.resume"
+                                    ></span>
                                 </span>
                                 <span class="text-right text-sm break-all text-muted group-hover:text-ink group-hover:underline">
-                                    <span x-text="c.value"></span>
-                                    <span class="sr-only" x-show="c.external">
-                                        (opens in a new tab)
-                                    </span>
+                                    <span x-text="c.value ?? t.contact.download"></span>
+                                    <span
+                                        class="sr-only"
+                                        x-show="c.external"
+                                        x-text="t.contact.newTab"
+                                    ></span>
                                 </span>
                             </a>
                         </li>
@@ -589,8 +696,8 @@
                     <button
                         type="button"
                         class="font-mono text-muted/40 transition-colors hover:text-accent"
-                        title="press ` anywhere"
-                        aria-label="Open terminal"
+                        x-bind:title="t.footer.terminalHint"
+                        x-bind:aria-label="t.footer.openTerminal"
                         x-on:click="openTerm()"
                     >
                         &gt;_
@@ -601,8 +708,8 @@
 
         <dialog
             class="m-auto w-[calc(100%-2rem)] max-w-2xl overflow-hidden rounded-xl border border-white/10 bg-[#0c0d0f] font-mono text-[13px] text-zinc-200 shadow-2xl backdrop:bg-black/40"
-            aria-label="Terminal"
             x-ref="terminal"
+            x-bind:aria-label="t.terminal.label"
             x-on:close="onTermClose()"
             x-on:click.self="closeTerm()"
         >
@@ -611,7 +718,7 @@
                     <button
                         type="button"
                         class="h-3 w-3 rounded-full bg-[#ff5f57]"
-                        aria-label="Close terminal"
+                        x-bind:aria-label="t.terminal.close"
                         x-on:click="closeTerm()"
                     ></button>
                     <span class="h-3 w-3 rounded-full bg-[#febc2e]" aria-hidden="true"></span>
@@ -641,7 +748,7 @@
                     <form class="flex items-center gap-2" x-on:submit.prevent="submitCommand()">
                         <span class="text-emerald-400" aria-hidden="true">➜</span>
                         <span class="text-sky-400" aria-hidden="true">~</span>
-                        <label for="term-input" class="sr-only">Command</label>
+                        <label for="term-input" class="sr-only" x-text="t.terminal.command">Command</label>
                         <input
                             id="term-input"
                             class="flex-1 bg-transparent text-zinc-100 caret-emerald-400 outline-none"

@@ -1,0 +1,24 @@
+@layer base {
+    html {
+        scroll-behavior: smooth;
+
+        @media (prefers-reduced-motion: reduce) {
+            scroll-behavior: auto;
+        }
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+
+    button:not(:disabled) {
+        cursor: pointer;
+    }
+
+    a:focus-visible,
+    button:focus-visible {
+        outline: 2px solid var(--color-accent);
+        outline-offset: 3px;
+        border-radius: 4px;
+    }
+}

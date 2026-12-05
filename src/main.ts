@@ -1,9 +1,16 @@
 import Alpine from "alpinejs";
+import "@css/app.css";
 
-import "@/style.css";
-
-import { jobs, principles, projects, site, skills } from "@/data";
+import { jobs, projects, site, skills } from "@/data";
 import icons from "@/icons";
+import {
+    detectLocale,
+    languages,
+    messages,
+    storeLocale,
+    type Locale,
+} from "@lang";
+import { read, write } from "@/storage";
 import { complete, run } from "@/terminal";
 import type { Contact, TermState, Theme } from "@/types";
 
@@ -22,15 +29,13 @@ const konamiCode = [
 
 const prefersDark = matchMedia("(prefers-color-scheme: dark)");
 
-const pages = [
-    { id: "work", label: "Work" },
-    { id: "experience", label: "Experience" },
-    { id: "about", label: "About" },
-    { id: "contact", label: "Contact" },
-];
+const pages = ["work", "experience", "about", "contact"] as const;
+
+type Page = (typeof pages)[number];
 
 const contacts: Contact[] = [
     {
+        id: "linkedin",
         label: "LinkedIn",
         value: "linkedin.com/in/g-dramos",
         href: site.linkedin,
@@ -38,6 +43,7 @@ const contacts: Contact[] = [
         external: true,
     },
     {
+        id: "github",
         label: "GitHub",
         value: "github.com/gabrielderamos",
         href: site.github,
@@ -45,8 +51,7 @@ const contacts: Contact[] = [
         external: true,
     },
     {
-        label: "Resume (PDF)",
-        value: "Download",
+        id: "resume",
         href: site.resume,
         icon: "download",
         download: true,
@@ -61,8 +66,8 @@ function formatClock(minutes: number): string {
     return `${mm}:${ss}`;
 }
 
-function formatTests(fraction: number): string {
-    return `${Math.round(fraction * 6000).toLocaleString("en-US")} / 6,000 tests`;
+function isPage(value: string): value is Page {
+    return (pages as readonly string[]).includes(value);
 }
 
 function isTyping(target: EventTarget | null): boolean {
@@ -75,24 +80,8 @@ function isTyping(target: EventTarget | null): boolean {
 }
 
 function readStoredTheme(): Theme {
-    try {
-        const stored = localStorage.getItem("theme");
-        return stored === "light" || stored === "dark" ? stored : "system";
-    } catch {
-        return "system";
-    }
-}
-
-function storeTheme(theme: Theme): void {
-    try {
-        if (theme === "system") {
-            localStorage.removeItem("theme");
-        } else {
-            localStorage.setItem("theme", theme);
-        }
-    } catch (error) {
-        console.warn("Could not save the theme preference.", error);
-    }
+    const stored = read("theme");
+    return stored === "light" || stored === "dark" ? stored : "system";
 }
 
 Alpine.data("portfolio", () => ({
@@ -100,11 +89,12 @@ Alpine.data("portfolio", () => ({
     projects,
     jobs,
     skills,
-    principles,
     pages,
     contacts,
     icons,
-    page: "home",
+    languages,
+    page: "home" as Page | "home",
+    locale: "en" as Locale,
     menu: false,
     theme: "system" as Theme,
     xray: false,
@@ -121,38 +111,37 @@ Alpine.data("portfolio", () => ({
         cursor: 0,
     } as TermState,
 
-    themes: [
-        { id: "system", label: "System" },
-        { id: "light", label: "Light" },
-        { id: "dark", label: "Dark" },
-    ] as { id: Theme; label: string }[],
+    themes: ["system", "light", "dark"] as Theme[],
 
-    fields: [
-        { key: "problem", label: "Problem" },
-        { key: "solution", label: "What I built" },
-        { key: "result", label: "Result" },
-    ],
+    fields: ["problem", "solution", "result"] as const,
+
+    get t() {
+        return messages[this.locale];
+    },
 
     get lanes() {
         const serial = this.race.progress;
         const parallel = Math.min(serial * 6, 1);
+        const numbers = new Intl.NumberFormat(this.t.numberFormat);
+        const tests = (fraction: number) =>
+            `${numbers.format(Math.round(fraction * 6000))} / ${numbers.format(6000)} ${this.t.race.tests}`;
 
         return [
             {
                 id: "serial",
-                label: "Serial",
+                label: this.t.race.serial,
                 highlight: false,
                 pct: serial * 100,
                 clock: formatClock(serial * 30),
-                tests: formatTests(serial),
+                tests: tests(serial),
             },
             {
                 id: "parallel",
-                label: "Parallel across tenant databases",
+                label: this.t.race.parallel,
                 highlight: true,
                 pct: parallel * 100,
                 clock: formatClock(parallel * 5),
-                tests: formatTests(parallel),
+                tests: tests(parallel),
             },
         ];
     },
@@ -162,6 +151,9 @@ Alpine.data("portfolio", () => ({
         this.applyTheme();
         prefersDark.addEventListener("change", () => this.applyTheme());
 
+        this.locale = detectLocale();
+        this.applyLocale();
+
         this.route();
         window.addEventListener("hashchange", () => this.route());
 
@@ -169,18 +161,15 @@ Alpine.data("portfolio", () => ({
     },
 
     route() {
-        const id = location.hash.replace(/^#\/?/, "") || "home";
-        const current = pages.find(p => p.id === id);
+        const id = location.hash.replace(/^#\/?/, "");
 
-        this.page = current ? current.id : "home";
+        this.page = isPage(id) ? id : "home";
         this.menu = false;
-        document.title = current
-            ? `${current.label} | ${site.name}`
-            : `${site.name} | ${site.role}`;
+        this.updateTitle();
         window.scrollTo(0, 0);
 
         if (!this.firstRoute) {
-            this.$nextTick(() =>
+            void this.$nextTick(() =>
                 this.$refs.main.focus({ preventScroll: true }),
             );
         }
@@ -188,9 +177,16 @@ Alpine.data("portfolio", () => ({
         this.firstRoute = false;
     },
 
+    updateTitle() {
+        document.title =
+            this.page === "home"
+                ? `${site.name} | ${site.role}`
+                : `${this.t.nav[this.page]} | ${site.name}`;
+    },
+
     setTheme(theme: Theme) {
         this.theme = theme;
-        storeTheme(theme);
+        write("theme", theme === "system" ? null : theme);
         this.applyTheme();
     },
 
@@ -200,6 +196,17 @@ Alpine.data("portfolio", () => ({
             (this.theme === "system" && prefersDark.matches);
 
         document.documentElement.classList.toggle("dark", dark);
+    },
+
+    setLocale(locale: Locale) {
+        this.locale = locale;
+        storeLocale(locale);
+        this.applyLocale();
+    },
+
+    applyLocale() {
+        document.documentElement.lang = this.t.code;
+        this.updateTitle();
     },
 
     runSuite() {
@@ -273,11 +280,7 @@ Alpine.data("portfolio", () => ({
     toggleXray() {
         this.xray = !this.xray;
         document.documentElement.classList.toggle("xray", this.xray);
-        this.showToast(
-            this.xray
-                ? "X-ray mode on. Every box, exposed. Do it again to turn it off."
-                : "X-ray mode off.",
-        );
+        this.showToast(this.xray ? this.t.toast.xrayOn : this.t.toast.xrayOff);
     },
 
     showToast(message: string) {
@@ -288,9 +291,7 @@ Alpine.data("portfolio", () => ({
 
     openTerm() {
         if (!this.term.lines.length) {
-            this.term.lines = [
-                { out: 'gabriel@portfolio — type "help" to start.' },
-            ];
+            this.term.lines = [{ out: this.t.terminal.welcome }];
         }
 
         this.term.open = true;
@@ -319,7 +320,7 @@ Alpine.data("portfolio", () => ({
             .filter(Boolean)
             .forEach(line => this.term.lines.push({ out: line }));
 
-        this.$nextTick(() => {
+        void this.$nextTick(() => {
             const body = this.$refs.termBody;
             body.scrollTop = body.scrollHeight;
         });

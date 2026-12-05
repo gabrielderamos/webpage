@@ -8,7 +8,8 @@ export default defineConfig({
     resolve: {
         alias: {
             "@": fileURLToPath(new URL("./src", import.meta.url)),
+            "@lang": fileURLToPath(new URL("./lang", import.meta.url)),
+            "@css": fileURLToPath(new URL("./css", import.meta.url)),
         },
     },
 });
-

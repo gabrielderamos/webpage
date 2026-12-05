@@ -1,0 +1,11 @@
+.xray body {
+    background-image:
+        linear-gradient(rgb(var(--accent) / 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgb(var(--accent) / 0.06) 1px, transparent 1px);
+    background-size: 8px 8px;
+
+    & * {
+        outline: 1px dashed rgb(var(--accent) / 0.45);
+        outline-offset: -1px;
+    }
+}
